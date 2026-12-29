@@ -1,0 +1,6 @@
+{
+  "name": "KB Mart",
+  "description": "Online shopping app where you can add and manage products, and anyone can browse and place orders directly to your WhatsApp (8238545206).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

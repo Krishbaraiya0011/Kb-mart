@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Public storefront configuration for KB Mart including WhatsApp ordering number and delivery settings.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "description": "Display name of the store (KB Mart)." },
+        "whatsappNumber": { "type": "string", "description": "Store owner WhatsApp phone number without country code." },
+        "countryCode": { "type": "string", "description": "Numeric country calling code, e.g. 91." },
+        "tagline": { "type": "string", "description": "Short storefront subtitle." },
+        "announcement": { "type": "string", "description": "Optional promo ticker/banner text." },
+        "deliveryCharge": { "type": "integer", "description": "Flat delivery fee in INR when below freeDeliveryAbove." },
+        "freeDeliveryAbove": { "type": "integer", "description": "Order subtotal threshold for free delivery in INR." },
+        "codEnabled": { "type": "boolean", "description": "Whether Cash on Delivery is available." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["storeName", "whatsappNumber", "countryCode", "deliveryCharge", "freeDeliveryAbove", "codEnabled", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Catalog product listed by the KB Mart owner and browsed by all signed-in customers.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Product display title (2-120 chars)." },
+        "description": { "type": "string", "description": "Product details and fabric/material notes." },
+        "category": {
+          "type": "string",
+          "enum": ["Sarees", "Kurtis", "Men", "Kids", "Jewellery", "Footwear", "Home", "Beauty", "Bags", "Electronics", "Other"]
+        },
+        "price": { "type": "integer", "description": "Selling price in INR." },
+        "mrp": { "type": "integer", "description": "Original MRP in INR." },
+        "imageUrl": { "type": "string", "description": "HTTPS URL, preset: key, or compact JPEG data URI (<= 250000 chars)." },
+        "sizes": { "type": "array", "description": "Up to 10 available size options." },
+        "stockCount": { "type": "integer", "description": "Available quantity in stock." },
+        "rating": { "type": "number", "description": "Display rating between 0.0 and 5.0." },
+        "active": { "type": "boolean", "description": "Whether product is live in the shopper catalog." },
+        "freeDelivery": { "type": "boolean", "description": "Whether free delivery applies to this product." },
+        "createdBy": { "type": "string", "description": "UID of admin who created this product (immutable)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["title", "description", "category", "price", "mrp", "imageUrl", "sizes", "stockCount", "rating", "active", "freeDelivery", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order saved in Firestore and dispatched to the owner's WhatsApp.",
+      "type": "object",
+      "properties": {
+        "orderCode": { "type": "string", "description": "Human-readable order code like KBM-4821." },
+        "userId": { "type": "string", "description": "UID of customer placing the order (immutable)." },
+        "userEmail": { "type": "string", "description": "Signed-in customer email." },
+        "customerName": { "type": "string", "description": "Recipient full name." },
+        "customerPhone": { "type": "string", "description": "Recipient 10-digit mobile number." },
+        "deliveryAddress": { "type": "string", "description": "Full street address and city." },
+        "pincode": { "type": "string", "description": "Delivery pincode." },
+        "itemsSummary": { "type": "string", "description": "Formatted line-item summary for list display and WhatsApp." },
+        "items": { "type": "array", "description": "Bounded list (1-25) of ordered item maps." },
+        "subtotal": { "type": "integer", "description": "Items subtotal in INR." },
+        "deliveryCharge": { "type": "integer", "description": "Delivery charge in INR." },
+        "totalAmount": { "type": "integer", "description": "Final payable total in INR." },
+        "paymentMethod": { "type": "string", "enum": ["COD", "UPI"] },
+        "status": { "type": "string", "enum": ["PLACED", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"] },
+        "note": { "type": "string", "description": "Optional delivery instructions." },
+        "whatsappSent": { "type": "boolean", "description": "Whether customer launched the WhatsApp order message." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["orderCode", "userId", "userEmail", "customerName", "customerPhone", "deliveryAddress", "pincode", "itemsSummary", "items", "subtotal", "deliveryCharge", "totalAmount", "paymentMethod", "status", "note", "whatsappSent", "createdAt", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Shopping cart item scoped strictly to the signed-in user.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "description": "Referenced product document ID." },
+        "title": { "type": "string", "description": "Cached product title." },
+        "price": { "type": "integer", "description": "Unit selling price in INR." },
+        "mrp": { "type": "integer", "description": "Unit MRP in INR." },
+        "size": { "type": "string", "description": "Selected size." },
+        "qty": { "type": "integer", "description": "Quantity (1-20)." },
+        "imageUrl": { "type": "string", "description": "Product image URL, preset, or compact data URI." },
+        "freeDelivery": { "type": "boolean", "description": "Free delivery flag." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["productId", "title", "price", "mrp", "size", "qty", "imageUrl", "freeDelivery", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Saved customer shipping details isolated strictly to the owning user.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "pincode": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "phone", "address", "pincode", "updatedAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Saved wishlist reference scoped to the owning user.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/store_config/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Global storefront settings readable by signed-in users, writable only by admin."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "KB Mart product catalog. Active products readable by signed-in shoppers; full CRUD restricted to admin."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Orders placed by customers. Customers read/create their own orders; admin reads all and updates order status."
+    },
+    "/users/{userId}/cart/{cartItemId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Private user shopping cart subcollection."
+    },
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user saved delivery profile (PII)."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Private user wishlist subcollection."
+    }
+  }
+}
